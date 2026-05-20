@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control Tortillería</title>
+
+<style>
+
+body{
+font-family:Arial,sans-serif;
+background:#f4f4f4;
+padding:20px;
+}
+
+.box{
+background:white;
+max-width:550px;
+margin:auto;
+padding:20px;
+border-radius:20px;
+}
+
+input{
+width:100%;
+padding:12px;
+font-size:18px;
+margin-top:5px;
+margin-bottom:15px;
+border-radius:10px;
+border:1px solid #ccc;
+box-sizing:border-box;
+}
+
+.card{
+background:#fafafa;
+padding:15px;
+margin-top:15px;
+border-radius:15px;
+border:1px solid #ddd;
+}
+
+.bold{
+font-weight:bold;
+}
+
+.alerta{
+color:red;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>Control Tortillería</h1>
+
+<label>Sacos usados</label>
+
+<input
+id="sacos"
+type="number"
+step="0.1"
+placeholder="Ej:3.3">
+
+<label>Charolas grandes</label>
+
+<input
+id="charolasGrandes"
+type="number"
+placeholder="Ej:29">
+
+<label>Charolas chicas</label>
+
+<input
+id="charolasChicas"
+type="number"
+placeholder="Ej:18">
+
+
+<div class="card">
+
+<h2>Resultados</h2>
+
+<div id="resultados">
+
+Ingresa datos
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+function calcular(){
+
+const sacos=
+parseFloat(
+document.getElementById(
+"sacos"
+).value
+)||0
+
+
+const cg=
+parseFloat(
+document.getElementById(
+"charolasGrandes"
+).value
+)||0
+
+
+const cc=
+parseFloat(
+document.getElementById(
+"charolasChicas"
+).value
+)||0
+
+
+if(
+sacos<=0||
+(cg<=0&&cc<=0)
+){
+
+document.getElementById(
+"resultados"
+).innerHTML=
+"Ingresa datos"
+
+return
+
+}
+
+
+
+const masaDisponible=
+
+sacos*
+25000*
+1.72
+
+
+
+const tortillasGrandes=
+cg*35
+
+
+const tortillasChicas=
+cc*96
+
+
+
+const paquetesGrandes=
+tortillasGrandes/10
+
+
+const paquetesChicas=
+tortillasChicas/8
+
+
+
+let mejorError=
+Infinity
+
+
+let mejorGrande=0
+
+
+let mejorChica=0
+
+
+
+if(
+tortillasGrandes>0
+&&
+tortillasChicas>0
+){
+
+for(
+let pg=75;
+pg<=80;
+pg+=0.01
+){
+
+for(
+let pc=32;
+pc<=36;
+pc+=0.01
+){
+
+const masaCalculada=
+
+(tortillasGrandes*pg)+
+(tortillasChicas*pc)
+
+
+const error=
+
+Math.abs(
+masaDisponible-
+masaCalculada
+)
+
+
+if(
+error<
+mejorError
+){
+
+mejorError=
+error
+
+mejorGrande=
+pg
+
+mejorChica=
+pc
+
+}
+
+}
+
+}
+
+}
+
+
+
+else if(
+tortillasGrandes>0
+){
+
+for(
+let pg=75;
+pg<=80;
+pg+=0.01
+){
+
+const masaCalculada=
+tortillasGrandes*pg
+
+
+const error=
+Math.abs(
+masaDisponible-
+masaCalculada
+)
+
+if(
+error<
+mejorError
+){
+
+mejorError=
+error
+
+mejorGrande=
+pg
+
+}
+
+}
+
+mejorChica=0
+
+}
+
+
+
+else if(
+tortillasChicas>0
+){
+
+for(
+let pc=32;
+pc<=36;
+pc+=0.01
+){
+
+const masaCalculada=
+tortillasChicas*pc
+
+
+const error=
+Math.abs(
+masaDisponible-
+masaCalculada
+)
+
+if(
+error<
+mejorError
+){
+
+mejorError=
+error
+
+mejorChica=
+pc
+
+}
+
+}
+
+mejorGrande=0
+
+}
+
+
+
+const masaGrandes=
+tortillasGrandes*
+mejorGrande
+
+
+const masaChicas=
+tortillasChicas*
+mejorChica
+
+
+const masaUsada=
+masaGrandes+
+masaChicas
+
+
+
+const porcentajeGrandes=
+
+masaUsada>0?
+
+(
+masaGrandes/
+masaUsada
+)
+*100
+
+:0
+
+
+
+const porcentajeChicas=
+
+masaUsada>0?
+
+(
+masaChicas/
+masaUsada
+)
+*100
+
+:0
+
+
+
+const ventaGrandes=
+paquetesGrandes*40
+
+
+const ventaChicas=
+paquetesChicas*18
+
+
+const ventaTotal=
+ventaGrandes+
+ventaChicas
+
+
+const ventaSaco=
+ventaTotal/sacos
+
+
+
+const dineroGrandes=
+
+ventaTotal>0?
+
+(
+ventaGrandes/
+ventaTotal
+)
+*100
+
+:0
+
+
+
+const dineroChicas=
+
+ventaTotal>0?
+
+(
+ventaChicas/
+ventaTotal
+)
+*100
+
+:0
+
+
+
+let alerta=""
+
+
+if(
+mejorGrande>=79.9
+&&
+mejorError>500
+){
+
+alerta+=
+
+"<p class='alerta'>⚠ Posible testal grande >80g</p>"
+
+}
+
+
+if(
+mejorChica>=35.9
+&&
+mejorError>500
+){
+
+alerta+=
+
+"<p class='alerta'>⚠ Posible testal chico >36g</p>"
+
+}
+
+
+
+document
+.getElementById(
+"resultados"
+)
+.innerHTML=`
+
+<p><b>Masa disponible:</b>
+${masaDisponible.toFixed(0)} g</p>
+
+<p><b>Tortillas grandes:</b>
+${tortillasGrandes}</p>
+
+<p><b>Tortillas chicas:</b>
+${tortillasChicas}</p>
+
+<p><b>Paquetes grandes:</b>
+${paquetesGrandes.toFixed(1)}</p>
+
+<p><b>Paquetes chicas:</b>
+${paquetesChicas.toFixed(1)}</p>
+
+<p><b>Testal grande:</b>
+${mejorGrande.toFixed(2)} g</p>
+
+<p><b>Testal chica:</b>
+${mejorChica.toFixed(2)} g</p>
+
+${alerta}
+
+<p><b>Masa grandes:</b>
+${masaGrandes.toFixed(0)} g</p>
+
+<p><b>Masa chicas:</b>
+${masaChicas.toFixed(0)} g</p>
+
+<p><b>Masa usada:</b>
+${masaUsada.toFixed(0)} g</p>
+
+<p><b>% masa grandes:</b>
+${porcentajeGrandes.toFixed(2)}%</p>
+
+<p><b>% masa chicas:</b>
+${porcentajeChicas.toFixed(2)}%</p>
+
+<p><b>Venta grandes:</b>
+$${ventaGrandes.toFixed(2)}</p>
+
+<p><b>Venta chicas:</b>
+$${ventaChicas.toFixed(2)}</p>
+
+<p class="bold">
+Venta total:
+$${ventaTotal.toFixed(2)}
+</p>
+
+<p class="bold">
+Venta por saco:
+$${ventaSaco.toFixed(2)}
+</p>
+
+<p><b>% dinero grandes:</b>
+${dineroGrandes.toFixed(2)}%</p>
+
+<p><b>% dinero chicas:</b>
+${dineroChicas.toFixed(2)}%</p>
+
+`
+
+}
+
+
+document
+.querySelectorAll("input")
+.forEach(
+
+x=>
+
+x.addEventListener(
+"input",
+calcular
+)
+
+)
+
+</script>
+
+</body>
+</html>
